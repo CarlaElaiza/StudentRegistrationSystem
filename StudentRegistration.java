@@ -1,72 +1,155 @@
 
 import java.util.ArrayList;
+import java.util.Scanner;
 
 public class StudentRegistration {
 
-    static ArrayList<Student> students = new ArrayList<>();
+    // Stores all registered student records.
+    private static final ArrayList<Student> students = new ArrayList<>();
 
+    /**
+     * Represents one student and their information.
+     */
     static class Student {
-        String studentName;
-        int age;
-        double grade;
+        private final String name;
+        private final int age;
+        private final double grade;
 
-        Student(String studentName, int age, double grade) {
-            this.studentName = studentName;
+        /**
+         * Creates a student record.
+         */
+        Student(String name, int age, double grade) {
+            this.name = name;
             this.age = age;
             this.grade = grade;
         }
+
+        /**
+         * Returns the student's information as a formatted String.
+         */
+        @Override
+        public String toString() {
+            return "Name: " + name
+                    + "\nAge: " + age
+                    + "\nGrade: " + grade;
+        }
     }
 
-    public static void addStudent(String studentName, int age, double grade) {
+    /**
+     * Registers a student after validating their information.
+     */
+    public static void registerStudent(String name, int age, double grade) {
 
-        if (studentName == null || studentName.trim().isEmpty()) {
+        // Validate the student's name.
+        if (name == null || name.trim().isEmpty()) {
             System.out.println("Error: Student name cannot be empty.");
             return;
         }
 
-        if (age <= 0) {
-            System.out.println("Error: Age must be greater than zero.");
+        String cleanName = name.trim();
+
+        // Reject control characters in the name.
+        for (int i = 0; i < cleanName.length(); i++) {
+            if (Character.isISOControl(cleanName.charAt(i))) {
+                System.out.println("Error: Student name contains invalid characters.");
+                return;
+            }
+        }
+
+        // Validate the student's age.
+        if (age < 1 || age > 120) {
+            System.out.println("Error: Age must be between 1 and 120.");
             return;
         }
 
+        // Validate the student's grade.
         if (grade < 0 || grade > 100) {
             System.out.println("Error: Grade must be between 0 and 100.");
             return;
         }
 
+        // Check for duplicate student names.
         for (Student student : students) {
-            if (student.studentName.equalsIgnoreCase(studentName.trim())) {
-                System.out.println("Error: Student already exists.");
+            if (student.name.equalsIgnoreCase(cleanName)) {
+                System.out.println("Error: Student is already registered.");
                 return;
             }
         }
 
-        students.add(new Student(studentName.trim(), age, grade));
-        System.out.println("Student Added!");
+        // Save the complete student record.
+        students.add(new Student(cleanName, age, grade));
+
+        System.out.println("Student successfully registered!");
     }
 
-    public static void displayStudents() {
+    /**
+     * Displays all registered students.
+     */
+    public static void displayAllStudents() {
 
         if (students.isEmpty()) {
             System.out.println("No students registered.");
             return;
         }
 
+        System.out.println("\n--- Registered Students ---");
+
         for (Student student : students) {
-            System.out.println("Name: " + student.studentName);
-            System.out.println("Age: " + student.age);
-            System.out.println("Grade: " + student.grade);
-            System.out.println("-------------------");
+            System.out.println(student);
+            System.out.println("---------------------------");
         }
     }
 
+    /**
+     * Runs the student registration system.
+     */
     public static void main(String[] args) {
 
-        addStudent("", -5, 150);
-        addStudent("John", 20, 85);
-        addStudent("John", 20, 85);
-        addStudent("Mary", 19, 90);
+        Scanner scanner = new Scanner(System.in);
+        boolean running = true;
 
-        displayStudents();
+        while (running) {
+            System.out.println("\n=== Student Registration System ===");
+            System.out.println("1. Register Student");
+            System.out.println("2. Display All Students");
+            System.out.println("3. Exit");
+            System.out.print("Choose an option: ");
+
+            String choice = scanner.nextLine();
+
+            switch (choice) {
+                case "1":
+                    System.out.print("Enter student name: ");
+                    String name = scanner.nextLine();
+
+                    try {
+                        System.out.print("Enter student age: ");
+                        int age = Integer.parseInt(scanner.nextLine());
+
+                        System.out.print("Enter student grade: ");
+                        double grade = Double.parseDouble(scanner.nextLine());
+
+                        registerStudent(name, age, grade);
+
+                    } catch (NumberFormatException e) {
+                        System.out.println("Error: Please enter valid numeric values.");
+                    }
+                    break;
+
+                case "2":
+                    displayAllStudents();
+                    break;
+
+                case "3":
+                    running = false;
+                    System.out.println("Exiting Student Registration System.");
+                    break;
+
+                default:
+                    System.out.println("Invalid option. Please try again.");
+            }
+        }
+
+        scanner.close();
     }
 }
